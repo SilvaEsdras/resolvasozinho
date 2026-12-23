@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SOS TI: Guia Visual de Autoatendimento com prints reais para Windows 10 Pro, Windows 11 Pro e periféricos.">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🛠️</div>
+        <div>
+          <h1>{{ app_name }}</h1>
+          <p>{{ app_subtitle }}</p>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <div class="a11y-group" role="group" aria-label="Acessibilidade">
+          <button type="button" id="btnFontDec" title="Diminuir letra">A-</button>
+          <button type="button" id="btnFontInc" title="Aumentar letra">A+</button>
+          <button type="button" id="btnContrast" title="Alto contraste" aria-pressed="false">◐</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenMap">
+          🖼️ Mapa de Prints (<span id="mapCountBadge">{{ total_prints }}</span>)
+        </button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btnOpenSafety">
+          ⚠️ Limite de Segurança
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnOpenTicket">
+          📩 Abrir Chamado
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-panel" aria-label="Filtros e busca">
+      <div class="top-controls-row">
+        <div class="os-selector">
+          <span class="os-label">🪟 Qual Windows você usa?</span>
+          <div class="os-pills" role="group" aria-label="Selecionar versão do Windows">
+            <button type="button" class="os-btn active" data-os-btn="all" aria-pressed="true">Todos (Win 10 + Win 11)</button>
+            <button type="button" class="os-btn" data-os-btn="win10" aria-pressed="false">Windows 10 Pro</button>
+            <button type="button" class="os-btn" data-os-btn="win11" aria-pressed="false">Windows 11 Pro</button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔎</span>
+          <input type="search" id="searchInput" placeholder="Ex.: sem sinal, impressora, fila, wifi, senha, som..." aria-label="Buscar problema">
+          <button type="button" id="clearSearchBtn" class="clear-search hidden" aria-label="Limpar busca">✕</button>
+        </div>
+      </div>
+
+      <div id="categoryBar" class="category-bar" role="tablist" aria-label="Categorias"></div>
+    </section>
+
+    <p id="resultsMeta" class="results-meta" aria-live="polite"></p>
+
+    <section id="cardsGrid" class="cards-grid" aria-label="Guias de autoatendimento"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <h3>Nenhum guia encontrado para essa busca</h3>
+      <p>Tente palavras mais simples como <strong>monitor</strong>, <strong>impressora</strong>, <strong>fila</strong>, <strong>wifi</strong> ou <strong>senha</strong>.</p>
+    </div>
+  </main>
+
+  <footer class="safety-strip">
+    <div class="container safety-strip-inner">
+      <div>
+        <h2>🛑 Pare imediatamente e abra chamado se houver risco físico ou elétrico</h2>
+        <p>Nunca abra equipamentos, não force cabos tortos, não baixe programas de correção e nunca compartilhe sua senha.</p>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" id="btnFooterSafety">
+        Ler Regras Completas
+      </button>
+    </div>
+  </footer>
+
+  <!-- Input oculto para testar print local -->
+  <input type="file" id="localPrintInput" accept="image/*" class="hidden">
+
+  <!-- Modal: Guia Passo a Passo + Prints -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card">
+      <div class="modal-bar">
+        <h3>Guia Visual de Resolução</h3>
+        <button type="button" id="closeGuideModal" class="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="guideModalBody" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox: Print em Tela Cheia -->
+  <div id="lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Visualização ampliada do print">
+    <div class="lightbox-content">
+      <button type="button" id="closeLightbox" class="modal-close" style="align-self: flex-end;" aria-label="Fechar zoom">✕</button>
+      <img id="lightboxImg" src="" alt="Print ampliado">
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Mapa Completo de Prints -->
+  <div id="mapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Mapa completo de prints">
+    <div class="modal-card">
+      <div class="modal-bar">
+        <h3>🖼️ Mapa de Prints (Windows 10 Pro, Windows 11 Pro e Geral)</h3>
+        <button type="button" id="closeMapModal" class="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="mapModalBody" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Limite de Segurança -->
+  <div id="safetyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Limite de segurança">
+    <div class="modal-card modal-card-md">
+      <div class="modal-bar">
+        <h3>⚠️ Limite de Segurança Obrigatório</h3>
+        <button type="button" id="closeSafetyModal" class="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <p>Para evitar acidentes físicos, perda de dados ou dano maior ao equipamento, <strong>pare o teste por conta própria e abra chamado imediatamente</strong> nestes casos:</p>
+        <ul id="safetyList" class="safety-rules-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gerador de Chamado -->
+  <div id="ticketModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Gerar texto de chamado">
+    <div class="modal-card modal-card-md">
+      <div class="modal-bar">
+        <h3>📩 Gerar Texto Pronto para Chamado</h3>
+        <button type="button" id="closeTicketModal" class="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="form-grid">
+          <div class="form-field form-field-full">
+            <label for="ticketProblemSelect">Qual é o problema?</label>
+            <select id="ticketProblemSelect"></select>
+          </div>
+          <div class="form-field">
+            <label for="ticketOsSelect">Sistema Operacional</label>
+            <select id="ticketOsSelect">
+              <option value="Windows 10 Pro">Windows 10 Pro</option>
+              <option value="Windows 11 Pro">Windows 11 Pro</option>
+              <option value="Não sei informar">Não sei informar</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ticketUserInput">Seu nome</label>
+            <input type="text" id="ticketUserInput" placeholder="Ex.: Maria Silva">
+          </div>
+          <div class="form-field">
+            <label for="ticketSectorInput">Setor / Ramal</label>
+            <input type="text" id="ticketSectorInput" placeholder="Ex.: Recepção - Ramal 204">
+          </div>
+          <div class="form-field">
+            <label for="ticketAssetInput">Patrimônio ou nome do PC</label>
+            <input type="text" id="ticketAssetInput" placeholder="Ex.: PAT-3811">
+          </div>
+          <div class="form-field form-field-full">
+            <label for="ticketExtraInput">Algum detalhe ou mensagem de erro na tela?</label>
+            <input type="text" id="ticketExtraInput" placeholder="Ex.: A luz laranja da impressora está piscando">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="ticketPreview">Texto pronto para copiar e enviar ao suporte:</label>
+          <textarea id="ticketPreview" class="ticket-textarea" readonly></textarea>
+        </div>
+
+        <div class="ticket-actions">
+          <button type="button" id="btnCopyTicket" class="btn btn-primary">📋 Copiar Texto do Chamado</button>
+          <button type="button" id="btnRefreshTicketRef" class="btn btn-outline btn-sm">🔄 Gerar protocolo (servidor)</button>
+        </div>
+        <div id="copyFeedback" class="copy-feedback hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados iniciais gerados pelo Flask com status real dos prints no disco -->
+  <script id="sosti-bootstrap" type="application/json">{{ bootstrap_data | tojson }}</script>
+  <script defer src="{{ url_for('static', filename='js/testers.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

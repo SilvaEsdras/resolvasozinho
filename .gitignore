@@ -1,0 +1,29 @@
+# Ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variaveis de ambiente locais
+.env
+.env.local
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e arquivos temporarios
+*.log
+*.tmp
+*.bak
+~$*
+
+# Backups de prints em edicao
+static/prints/**/*.psd
+static/prints/**/*.xcf
+static/prints/**/*.ora
